@@ -1,0 +1,9 @@
+{
+    "type"          : "normal",
+    "source"        : "disable_fork_orphans.v",
+    "iverilog-args" : [ "-g2012" ],
+    "vlog95" : {
+        "__comment" : "disable fork and wait fork are not supported",
+        "type"      : "CE"
+    }
+}

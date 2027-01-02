@@ -73,6 +73,12 @@ using namespace std;
  * it uses the %disable/fork or %wait/fork opcodes. The i_am_detached
  * flag and detached_children set are used for this relationship.
  *
+ * When a thread finishes, its detached children keep running. They no
+ * longer have a parent, but a %disable/fork in an ancestor must still
+ * find them. So they move to the orphans set of the nearest ancestor
+ * that is left, and their ancestor pointer refers to it. Only living
+ * threads are in that set, and %wait/fork does not look at it.
+ *
  * It is a programming error for a thread that created threads to not
  * %join (or %join/detach) as many as it created before it %ends. The
  * children set will get messed up otherwise.
@@ -274,8 +280,12 @@ struct vthread_s {
       set<struct vthread_s*>children;
 	/* This points to the detached children of the thread. */
       set<struct vthread_s*>detached_children;
+	/* These are the living descendants that finished threads left. */
+      set<struct vthread_s*>orphans;
 	/* This points to my parent, if I have one. */
       struct vthread_s*parent;
+	/* This points to the thread that has me in its orphans set. */
+      struct vthread_s*ancestor;
 	/* This points to the containing scope. */
       __vpiScope*parent_scope;
       std::shared_ptr<unsigned long> if_report_generation;
@@ -900,6 +910,7 @@ vthread_t vthread_new(vvp_code_t pc, __vpiScope*scope)
       thr->pc     = pc;
 	//thr->bits4  = vvp_vector4_t(32);
       thr->parent = 0;
+      thr->ancestor = 0;
       thr->parent_scope = scope;
       if (running_thread && (scope->get_type_code() == vpiTask
 			     || scope->get_type_code() == vpiFunction
@@ -974,6 +985,57 @@ void vthreads_delete(class __vpiScope*scope)
 #endif
 
 /*
+ * Fully detach the detached children of a thread that is finished, and
+ * hand them and the orphans of the thread over to the nearest ancestor.
+ */
+static void hand_over_descendants(vthread_t thr)
+{
+      vthread_t heir = thr->parent ? thr->parent : thr->ancestor;
+
+      while (! thr->detached_children.empty()) {
+	    vthread_t child = *(thr->detached_children.begin());
+	    assert(child);
+	    assert(child->parent == thr);
+	    assert(child->i_am_detached);
+	    child->parent = 0;
+	    child->i_am_detached = 0;
+	    thr->detached_children.erase(thr->detached_children.begin());
+	    thr->orphans.insert(child);
+      }
+
+      while (! thr->orphans.empty()) {
+	    vthread_t child = *(thr->orphans.begin());
+	    thr->orphans.erase(thr->orphans.begin());
+	    child->ancestor = heir;
+	    if (heir)
+		  heir->orphans.insert(child);
+      }
+}
+
+/*
+ * Fully detach a detached thread that is finished, so that it can be
+ * reaped.
+ */
+static void leave_detached_children(vthread_t thr)
+{
+      vthread_t parent = thr->parent;
+      assert(parent);
+      hand_over_descendants(thr);
+
+      size_t res = parent->detached_children.erase(thr);
+      assert(res == 1);
+	/* If the parent is waiting for the detached children to
+	 * finish then the last detached child needs to tell the
+	 * parent to wake up when it is finished. */
+      if (parent->i_am_waiting && parent->detached_children.empty()) {
+	    parent->i_am_waiting = 0;
+	    schedule_vthread(parent, 0, true);
+      }
+      thr->i_am_detached = 0;
+      thr->parent = 0;
+}
+
+/*
  * Reaping pulls the thread out of the stack of threads. If I have a
  * child, then hand it over to my parent or fully detach it.
  */
@@ -988,17 +1050,7 @@ static void vthread_reap(vthread_t thr)
 		  child->parent = thr->parent;
 	    }
       }
-      if (! thr->detached_children.empty()) {
-	    for (set<vthread_t>::iterator cur = thr->detached_children.begin()
-		       ; cur != thr->detached_children.end() ; ++cur) {
-		  vthread_t child = *cur;
-		  assert(child);
-		  assert(child->parent == thr);
-		  assert(child->i_am_detached);
-		  child->parent = 0;
-		  child->i_am_detached = 0;
-	    }
-      }
+      hand_over_descendants(thr);
       if (thr->parent) {
 	      /* assert that the given element was removed. */
 	    if (thr->i_am_detached) {
@@ -1011,6 +1063,12 @@ static void vthread_reap(vthread_t thr)
       }
 
       thr->parent = 0;
+
+      if (thr->ancestor) {
+	    size_t res = thr->ancestor->orphans.erase(thr);
+	    assert(res == 1);
+	    thr->ancestor = 0;
+      }
 
 	// Remove myself from the containing scope if needed.
       thr->parent_scope->threads.erase(thr);
@@ -3483,6 +3541,10 @@ static bool do_disable(vthread_t thr, vthread_t match)
       while (!thr->owned_contexts.empty())
 	    vthread_release_context(thr);
 
+	/* No %join waits for a detached thread. */
+      if (thr->i_am_detached)
+	    leave_detached_children(thr);
+
       vthread_t parent = thr->parent;
       if (parent && parent->i_am_joining) {
 	      // If a parent is waiting in a %join, wake it up. Note
@@ -3559,6 +3621,7 @@ bool of_DISABLE_FLOW(vthread_t thr, vvp_code_t cp)
  * the detached children of all its descendants. do_disable() only
  * follows the joined children, so without this a detached grandchild
  * would be fully detached when its parent is reaped and keep running.
+ * Do the same for the orphans that finished descendants left.
  */
 static void disable_detached_descendants(vthread_t thr, vthread_t match)
 {
@@ -3574,7 +3637,15 @@ static void disable_detached_descendants(vthread_t thr, vthread_t match)
 	      /* Disabling the children can never match the parent thread. */
 	    bool res = do_disable(child, match);
 	    assert(! res);
-	    vthread_reap(child);
+      }
+
+      while (! thr->orphans.empty()) {
+	    vthread_t child = *(thr->orphans.begin());
+	    assert(child);
+	    assert(child->ancestor == thr);
+	    disable_detached_descendants(child, match);
+	    bool res = do_disable(child, match);
+	    assert(! res);
       }
 }
 
@@ -4001,15 +4072,7 @@ bool of_END(vthread_t thr, vvp_code_t)
       thr->pc = codespace_null();
 
 	/* Fully detach any detached children. */
-      while (! thr->detached_children.empty()) {
-	    vthread_t child = *(thr->detached_children.begin());
-	    assert(child);
-	    assert(child->parent == thr);
-	    assert(child->i_am_detached);
-	    child->parent = 0;
-	    child->i_am_detached = 0;
-	    thr->detached_children.erase(thr->detached_children.begin());
-      }
+      hand_over_descendants(thr);
 
 	/* It is an error to still have active children running at this
 	 * point in time. They should have all been detached or joined. */
@@ -4029,23 +4092,9 @@ bool of_END(vthread_t thr, vvp_code_t)
       }
 
 	/* If this thread is not fully detached then remove it from the
-	 * parents detached_children set and reap it. */
-      if (thr->i_am_detached) {
-	    vthread_t tmp = thr->parent;
-	    assert(tmp);
-	    size_t res = tmp->detached_children.erase(thr);
-	    assert(res == 1);
-	      /* If the parent is waiting for the detached children to
-	       * finish then the last detached child needs to tell the
-	       * parent to wake up when it is finished. */
-	    if (tmp->i_am_waiting && tmp->detached_children.empty()) {
-		  tmp->i_am_waiting = 0;
-		  schedule_vthread(tmp, 0, true);
-	    }
-	      /* Fully detach this thread so it will be reaped below. */
-	    thr->i_am_detached = 0;
-	    thr->parent = 0;
-      }
+	 * parents detached_children set, so it will be reaped below. */
+      if (thr->i_am_detached)
+	    leave_detached_children(thr);
 
 	/* If I have no parent, then no one can %join me and there is
 	 * no reason to stick around. This can happen, for example if
