@@ -345,3 +345,5 @@ reserved      normal  vhdl_tests
 pr2555831     normal  vhdl_tests
 pr2661101     normal  vhdl_tests
 pr3397689     normal  vhdl_tests
+fork_one_branch normal,-g2009 vhdl_tests
+fork_one_branch_name normal,-g2009 vhdl_tests diff=vhdl/fork_one_branch_name.vhd:vhdl_gold/fork_one_branch_name.gold:2

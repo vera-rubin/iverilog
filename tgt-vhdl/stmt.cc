@@ -699,6 +699,20 @@ static void get_nexuses_from_expr(ivl_expr_t expr, set<ivl_nexus_t> &out)
 }
 
 /*
+ * An unnamed fork that waits for its only branch can be translated as
+ * just the branch.
+ */
+ivl_statement_t skip_single_fork(ivl_statement_t stmt)
+{
+   while ((ivl_statement_type(stmt) == IVL_ST_FORK
+           || ivl_statement_type(stmt) == IVL_ST_FORK_JOIN_ANY)
+          && ivl_stmt_block_count(stmt) == 1 && !ivl_stmt_block_scope(stmt))
+      stmt = ivl_stmt_block_stmt(stmt, 0);
+
+   return stmt;
+}
+
+/*
  * Attempt to identify common forms of wait statements and produce
  * more idiomatic VHDL than would be produced by the generic
  * draw_wait function. The main application of this is a input to
@@ -759,7 +773,7 @@ static bool draw_synthesisable_wait(vhdl_process *proc, stmt_container *containe
       return false;
 
    // Now check to see if the immediately embedded statement is an `if'
-   ivl_statement_t sub_stmt = ivl_stmt_sub_stmt(stmt);
+   ivl_statement_t sub_stmt = skip_single_fork(ivl_stmt_sub_stmt(stmt));
    if (ivl_statement_type(sub_stmt) != IVL_ST_CONDIT)
       return false;
 
@@ -1667,6 +1681,7 @@ int draw_stmt(vhdl_procedural *proc, stmt_container *container,
               ivl_statement_t stmt, bool is_last)
 {
    assert(stmt);
+   stmt = skip_single_fork(stmt);
 
    switch (ivl_statement_type(stmt)) {
    case IVL_ST_STASK:
@@ -1709,7 +1724,10 @@ int draw_stmt(vhdl_procedural *proc, stmt_container *container,
    case IVL_ST_CASEZ:
       return draw_casezx(proc, container, stmt, is_last);
    case IVL_ST_FORK:
-      error("fork statement cannot be translated to VHDL");
+   case IVL_ST_FORK_JOIN_ANY:
+   case IVL_ST_FORK_JOIN_NONE:
+      error("fork statement at %s:%d cannot be translated to VHDL",
+            ivl_stmt_file(stmt), ivl_stmt_lineno(stmt));
       return 1;
    case IVL_ST_CASSIGN:
    case IVL_ST_DEASSIGN:

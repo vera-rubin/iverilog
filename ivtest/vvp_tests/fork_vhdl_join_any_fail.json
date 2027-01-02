@@ -1,0 +1,11 @@
+{
+    "type"          : "CE",
+    "source"        : "fork_vhdl_fail.v",
+    "iverilog-args" : [ "-g2012", "-tvhdl", "-DJOIN=join_any", "-DTWO_BRANCHES" ],
+    "gold"          : "fork_vhdl_fail",
+    "vlog95" : {
+        "__comment" : "join_any and join_none are not supported",
+        "type"      : "CE",
+        "gold"      : ""
+    }
+}

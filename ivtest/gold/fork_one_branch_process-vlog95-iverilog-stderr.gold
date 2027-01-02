@@ -1,0 +1,33 @@
+ivltests/fork_one_branch_process.v:113: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:118: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:121: vlog95 sorry: disable fork is not currently translated.
+ivltests/fork_one_branch_process.v:114: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:119: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:122: vlog95 sorry: disable fork is not currently translated.
+ivltests/fork_one_branch_process.v:116: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:121: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:126: vlog95 sorry: disable fork is not currently translated.
+ivltests/fork_one_branch_process.v:117: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:122: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:127: vlog95 sorry: disable fork is not currently translated.
+ivltests/fork_one_branch_process.v:118: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:123: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:126: vlog95 sorry: wait fork is not currently translated.
+ivltests/fork_one_branch_process.v:135: vlog95 sorry: wait fork is not currently translated.
+ivltests/fork_one_branch_process.v:119: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:124: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:127: vlog95 sorry: wait fork is not currently translated.
+ivltests/fork_one_branch_process.v:136: vlog95 sorry: wait fork is not currently translated.
+ivltests/fork_one_branch_process.v:121: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:126: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:131: vlog95 sorry: wait fork is not currently translated.
+ivltests/fork_one_branch_process.v:122: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:127: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:132: vlog95 sorry: wait fork is not currently translated.
+ivltests/fork_one_branch_process.v:124: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:140: vlog95 sorry: disable fork is not currently translated.
+ivltests/fork_one_branch_process.v:146: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:164: vlog95 sorry: fork/join_none is not currently translated.
+ivltests/fork_one_branch_process.v:97: vlog95 error: Automatic tasks (work) are not supported.
+ivltests/fork_one_branch_process.v:102: vlog95 sorry: disable fork is not currently translated.
+error: Code generation had 32 error(s).

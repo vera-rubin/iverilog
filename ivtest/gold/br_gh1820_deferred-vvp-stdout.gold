@@ -8,3 +8,9 @@ WARNING: ivltests/br_gh1820_deferred.v:73: no condition matched in priority if s
 TASK_FORK_DONE
 WARNING: ivltests/br_gh1820_deferred.v:90: no condition matched in unique if statement
          Time: 3  Scope: test.parallel_task
+SINGLE_FORK_DONE
+WARNING: ivltests/br_gh1820_deferred.v:113: no condition matched in priority if statement
+         Time: 5  Scope: test
+SINGLE_FORK_ANY_DONE
+WARNING: ivltests/br_gh1820_deferred.v:122: multiple conditions matched in unique if statement
+         Time: 6  Scope: test

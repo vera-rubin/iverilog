@@ -387,6 +387,13 @@ force_unknown_select		vvp_tests/force_unknown_select.json
 fork_break_fail			vvp_tests/fork_break_fail.json
 fork_continue_fail		vvp_tests/fork_continue_fail.json
 fork_loop_break_continue	vvp_tests/fork_loop_break_continue.json
+fork_one_branch_func		vvp_tests/fork_one_branch_func.json
+fork_one_branch_func_auto	vvp_tests/fork_one_branch_func_auto.json
+fork_one_branch_process		vvp_tests/fork_one_branch_process.json
+fork_vhdl_join_any_fail		vvp_tests/fork_vhdl_join_any_fail.json
+fork_vhdl_join_none_fail		vvp_tests/fork_vhdl_join_none_fail.json
+fork_vhdl_named_any_fail		vvp_tests/fork_vhdl_named_any_fail.json
+fork_vhdl_named_fail			vvp_tests/fork_vhdl_named_fail.json
 fread-error			vvp_tests/fread-error.json
 func_nested_block_nb_fail	vvp_tests/func_nested_block_nb_fail.json
 func_return_inc_dec		vvp_tests/func_return_inc_dec.json

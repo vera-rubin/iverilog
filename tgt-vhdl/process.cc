@@ -34,9 +34,9 @@ static const char * get_process_name(ivl_process_t proc)
    const char* name = "";
    // Look for always @(...) begin : <name> to find the name
    if (ivl_process_type(proc) == IVL_PR_ALWAYS) {
-      ivl_statement_t stmt = ivl_process_stmt(proc);
+      ivl_statement_t stmt = skip_single_fork(ivl_process_stmt(proc));
       if (ivl_statement_type(stmt) == IVL_ST_WAIT) {
-	 stmt = ivl_stmt_sub_stmt(stmt);
+	 stmt = skip_single_fork(ivl_stmt_sub_stmt(stmt));
 	 if (ivl_statement_type(stmt) == IVL_ST_BLOCK) {
 	    ivl_scope_t proc_scope = ivl_stmt_block_scope(stmt);
 	    if (proc_scope) name = ivl_scope_basename(proc_scope);

@@ -1,0 +1,5 @@
+ivltests/fork_one_branch_func_auto.v:39: vlog95 error: Automatic functions (fact_join) are not supported.
+ivltests/fork_one_branch_func_auto.v:46: vlog95 error: Automatic functions (fact_join_any) are not supported.
+ivltests/fork_one_branch_func_auto.v:23: vlog95 error: Automatic functions (int_join) are not supported.
+ivltests/fork_one_branch_func_auto.v:33: vlog95 error: Automatic functions (real_join_any) are not supported.
+error: Code generation had 4 error(s).

@@ -113,6 +113,8 @@ struct dll_target  : public target_t, public expr_scan_t {
 	/* These methods and members are used for forming the
 	   statements of a thread. */
       struct ivl_statement_s*stmt_cur_;
+	/* True while the body of a function is generated. */
+      bool in_function_ = false;
       void proc_alloc(const NetAlloc*) override;
       bool proc_assign(const NetAssign*) override;
       void proc_assign_nb(const NetAssignNB*) override;

@@ -1045,6 +1045,21 @@ static void emit_stmt_cassign(ivl_scope_t scope, ivl_statement_t stmt)
       fprintf(vlog_out, "\n");
 }
 
+/*
+ * An unnamed fork that waits for its only branch can be translated as just
+ * the branch.
+ */
+static ivl_statement_t skip_single_fork(ivl_statement_t stmt)
+{
+      while (stmt && ((ivl_statement_type(stmt) == IVL_ST_FORK) ||
+                      (ivl_statement_type(stmt) == IVL_ST_FORK_JOIN_ANY)) &&
+             (ivl_stmt_block_count(stmt) == 1) &&
+             ! ivl_stmt_block_scope(stmt)) {
+	    stmt = ivl_stmt_block_stmt(stmt, 0);
+      }
+      return stmt;
+}
+
 static void emit_stmt_condit(ivl_scope_t scope, ivl_statement_t stmt)
 {
       if (ivl_stmt_case_quality(stmt) != IVL_CASE_QUALITY_BASIC) {
@@ -1053,7 +1068,7 @@ static void emit_stmt_condit(ivl_scope_t scope, ivl_statement_t stmt)
 			    ivl_stmt_file(stmt), ivl_stmt_lineno(stmt));
 	    vlog_errors += 1;
       }
-      ivl_statement_t true_stmt = ivl_stmt_cond_true(stmt);
+      ivl_statement_t true_stmt = skip_single_fork(ivl_stmt_cond_true(stmt));
       ivl_statement_t false_stmt = ivl_stmt_cond_false(stmt);
       unsigned nest = 0;
       fprintf(vlog_out, "%*cif (", get_indent(), ' ');
@@ -1260,6 +1275,7 @@ static stmt_named_type_t get_named_type(ivl_statement_t stmt, unsigned is_top)
 {
       stmt_named_type_t rtn = NO_NAMED;
 
+      stmt = skip_single_fork(stmt);
       if (! stmt) return NO_NAMED;
 
       switch (ivl_statement_type(stmt)) {
@@ -1309,7 +1325,7 @@ static stmt_named_type_t get_named_type(ivl_statement_t stmt, unsigned is_top)
  */
 static void emit_stmt_do_while(ivl_scope_t scope, ivl_statement_t stmt)
 {
-      ivl_statement_t sub_stmt = ivl_stmt_sub_stmt(stmt);
+      ivl_statement_t sub_stmt = skip_single_fork(ivl_stmt_sub_stmt(stmt));
       stmt_named_type_t named_type = get_named_type(sub_stmt, 1);
 
 	/* If just the original do/while statement is named then emit it as:
@@ -1600,6 +1616,7 @@ static void emit_stmt_while(ivl_scope_t scope, ivl_statement_t stmt)
 
 void emit_stmt(ivl_scope_t scope, ivl_statement_t stmt)
 {
+      stmt = skip_single_fork(stmt);
       switch (ivl_statement_type(stmt)) {
 	case IVL_ST_NOOP:
 	      /* If this is a statement termination then just finish the

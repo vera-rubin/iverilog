@@ -105,4 +105,36 @@ module test;
     parallel_task();
     #1;
   end
+
+  // A fork with one branch. The event control discards the report of the
+  // branch, but not the one of the parent.
+  initial begin
+    #5;
+    priority if (0) ;
+    fork
+      begin
+        unique if (0) ;
+        @(changed);
+      end
+    join
+    $display("SINGLE_FORK_DONE");
+    #1;
+    unique if (1) ;
+    else if (1) ;
+    fork
+      begin
+        priority if (0) ;
+        @(changed);
+      end
+    join_any
+    $display("SINGLE_FORK_ANY_DONE");
+  end
+  initial begin
+    #5;
+    #0;
+    -> changed;
+    #1;
+    #0;
+    -> changed;
+  end
 endmodule

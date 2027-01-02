@@ -1,0 +1,34 @@
+-- This VHDL was converted from Verilog using the
+-- Icarus Verilog VHDL Code Generator 14.0 (devel)
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+-- Generated from Verilog module fork_one_branch_name (./vhdl_tests/fork_one_branch_name.v:4)
+entity fork_one_branch_name is
+end entity; 
+
+-- Generated from Verilog module fork_one_branch_name (./vhdl_tests/fork_one_branch_name.v:4)
+architecture from_verilog of fork_one_branch_name is
+  signal clk : std_logic := '0';  -- Declared at ./vhdl_tests/fork_one_branch_name.v:5
+  signal q : std_logic;  -- Declared at ./vhdl_tests/fork_one_branch_name.v:5
+begin
+  
+  -- Generated from always process in fork_one_branch_name (./vhdl_tests/fork_one_branch_name.v:7)
+  worker: process (clk) is
+  begin
+    if rising_edge(clk) then
+      q <= '1';
+    end if;
+  end process;
+  
+  -- Generated from initial process in fork_one_branch_name (./vhdl_tests/fork_one_branch_name.v:17)
+  process is
+  begin
+    wait for 1 ms;
+    clk <= '1';
+    wait;
+  end process;
+end architecture;
+

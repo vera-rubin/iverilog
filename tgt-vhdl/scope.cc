@@ -992,7 +992,8 @@ extern "C" int draw_skeleton_scope(ivl_scope_t scope, void *)
       create_skeleton_entity_for(scope, depth);
       break;
    case IVL_SCT_FORK:
-      error("No translation for fork statements yet");
+      error("fork statement at %s:%d cannot be translated to VHDL",
+            ivl_scope_file(scope), ivl_scope_lineno(scope));
       return 1;
    default:
       // The other scope types are expanded later on

@@ -114,7 +114,9 @@ bool dll_target::func_def(const NetScope*net)
       assert(def->proc());
       assert(stmt_cur_ == 0);
       stmt_cur_ = static_cast<struct ivl_statement_s*>(calloc(1, sizeof*stmt_cur_));
+      in_function_ = true;
       def->proc()->emit_proc(this);
+      in_function_ = false;
 
       assert(stmt_cur_);
       scop->def = stmt_cur_;
@@ -417,10 +419,15 @@ bool dll_target::proc_block(const NetBlock*net)
       }
 
 	/* If there is exactly one statement and the block is not a
-	   fork/join_none, there is no need for the block wrapper,
-	   generate the contained statement instead. */
+	   fork, there is no need for the block wrapper, generate the
+	   contained statement instead. The branch of a fork is a process
+	   of its own, even if there is only one. In a function the
+	   branch of an unnamed fork with join or join_any still takes
+	   the place of the fork. A function cannot suspend, and its
+	   return value must be set by the thread that runs it. */
       if ((count == 1) && (net->subscope() == 0) &&
-	  (net->type() != NetBlock::PARA_JOIN_NONE)) {
+	  ((net->type() == NetBlock::SEQU) ||
+	   (in_function_ && (net->type() != NetBlock::PARA_JOIN_NONE)))) {
 	    return net->proc_first()->emit_proc(this);
       }
 

@@ -1,0 +1,11 @@
+{
+    "type"          : "normal",
+    "source"        : "fork_one_branch_func_auto.v",
+    "iverilog-args" : [ "-g2012" ],
+    "vlog95" : {
+        "__comment" : "Automatic tasks/functions are not supported",
+        "type"      : "CE",
+        "iverilog-args" : [ "-pallowsigned=1" ],
+        "gold"      : "fork_one_branch_func_auto-vlog95"
+    }
+}
