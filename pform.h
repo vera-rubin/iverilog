@@ -193,8 +193,9 @@ extern void pform_class_events(const struct vlltype&loc,
 			       property_qualifier_t pq,
 			       std::list<pform_ident_t>*names);
 extern void pform_set_this_class(const struct vlltype&loc, PTaskFunc*net);
-extern void pform_set_method_virtual(bool flag);
-extern void pform_set_method_static(bool flag);
+extern void pform_set_method_qualifiers(property_qualifier_t qual);
+extern void pform_check_method_qualifiers(const struct vlltype&loc,
+					  property_qualifier_t qual);
 extern void pform_check_constructor_qualifiers(const struct vlltype&loc);
 extern void pform_set_constructor_return(PFunction*net);
 extern void pform_class_extern_method(const struct vlltype&loc,

@@ -158,21 +158,39 @@ void pform_class_events(const struct vlltype&loc,
 }
 
 /*
- * The "virtual" method qualifier is parsed before the function or task
- * scope exists, so remember it here until pform_set_this_class() sees
- * the method.
+ * The method qualifiers are parsed before the function or task scope
+ * exists, so remember "virtual" and "static" here until
+ * pform_set_this_class() sees the method.
  */
 static bool method_virtual_flag = false;
 static bool method_static_flag = false;
 
-void pform_set_method_virtual(bool flag)
+void pform_set_method_qualifiers(property_qualifier_t qual)
 {
-      method_virtual_flag = flag;
+      method_virtual_flag = qual.test_virtual();
+      method_static_flag = qual.test_static();
 }
 
-void pform_set_method_static(bool flag)
+void pform_check_method_qualifiers(const struct vlltype&loc,
+				   property_qualifier_t qual)
 {
-      method_static_flag = flag;
+      if (qual.test_repeated()) {
+	    cerr << loc << ": error: A method qualifier cannot be repeated." << endl;
+	    error_count += 1;
+      }
+      if (qual.test_virtual() && qual.test_static()) {
+	    cerr << loc << ": error: A static method cannot be virtual." << endl;
+	    error_count += 1;
+      }
+      if (qual.test_local() && qual.test_protected()) {
+	    cerr << loc << ": error: A method cannot be both local and "
+		 << "protected." << endl;
+	    error_count += 1;
+      }
+      if (qual.test_rand() || qual.test_randc()) {
+	    cerr << loc << ": error: A method cannot be random." << endl;
+	    error_count += 1;
+      }
 }
 
 void pform_check_constructor_qualifiers(const struct vlltype&loc)

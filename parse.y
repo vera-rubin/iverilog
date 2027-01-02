@@ -1410,7 +1410,6 @@ Module::port_t *module_declare_interface_port(const YYLTYPE&loc, char *type,
 %type <flag>    signing unsigned_signed_opt signed_unsigned_opt
 %type <flag>    import_export union_soft_opt
 %type <flag>    K_genvar_opt K_static_opt K_virtual_opt K_const_opt
-%type <flag>    method_qualifier method_qualifier_opt
 %type <flag>    udp_reg_opt edge_operator
 %type <drive>   drive_strength drive_strength_opt dr_strength0 dr_strength1
 %type <letter>  udp_input_sym udp_output_sym
@@ -1518,6 +1517,7 @@ Module::port_t *module_declare_interface_port(const YYLTYPE&loc, char *type,
 %type <property_qualifier> class_item_qualifier_list property_qualifier_list
 %type <property_qualifier> class_item_qualifier_opt property_qualifier_opt
 %type <property_qualifier> random_qualifier
+%type <property_qualifier> method_qualifier_virtual_list method_qualifier_opt
 
 %type <ranges> dimensions_opt dimensions
 
@@ -1796,6 +1796,7 @@ class_item /* IEEE1800-2005: A.1.8 */
     /* IEEE1800 A.1.8: class_constructor_declaration */
   : method_qualifier_opt K_function K_new
       { assert(current_function==0);
+	pform_check_method_qualifiers(@3, $1);
 	pform_check_constructor_qualifiers(@3);
 	current_function = pform_push_constructor_scope(@3);
       }
@@ -1847,38 +1848,48 @@ class_item /* IEEE1800-2005: A.1.8 */
     /* IEEE1800-1017: A.1.9 Class items: Class methods... */
 
   | method_qualifier_opt task_declaration
-      { /* The task_declaration rule puts this into the class */ }
+      { /* The task_declaration rule puts this into the class */
+	pform_check_method_qualifiers(@2, $1);
+      }
 
   | method_qualifier_opt function_declaration
-      { /* The function_declaration rule puts this into the class */ }
+      { /* The function_declaration rule puts this into the class */
+	pform_check_method_qualifiers(@2, $1);
+      }
 
     /* External class method definitions... */
 
   | K_extern method_qualifier_opt K_function K_new extern_proto_ports ';'
-      { pform_check_constructor_qualifiers(@4);
-	pform_class_extern_method(@3, "new", false, $2, $5);
+      { pform_check_method_qualifiers(@4, $2);
+	pform_check_constructor_qualifiers(@4);
+	pform_class_extern_method(@3, "new", false, $2.test_virtual(), $5);
       }
   | K_extern method_qualifier_opt K_function data_type_or_implicit_or_void_plus_id
     extern_proto_ports ';'
-      { pform_class_extern_method(@3, $4.id, false, $2, $5, $4.type);
+      { pform_check_method_qualifiers(@3, $2);
+	pform_class_extern_method(@3, $4.id, false, $2.test_virtual(), $5, $4.type);
 	$4.type = nullptr; // Kept by the prototype.
 	delete_type_id_range($4);
       }
   | K_extern method_qualifier_opt K_task IDENTIFIER extern_proto_ports ';'
-      { pform_class_extern_method(@3, $4, true, $2, $5);
+      { pform_check_method_qualifiers(@3, $2);
+	pform_class_extern_method(@3, $4, true, $2.test_virtual(), $5);
 	delete[] $4;
       }
 
     /* Pure virtual class method declarations (IEEE1800-2012: A.1.8)... */
 
-  | K_pure K_virtual K_function data_type_or_implicit_or_void_plus_id
-    tf_port_list_parens_opt ';'
-      { yyerror(@1, "sorry: Pure virtual methods are not yet supported.");
-	delete_type_id_range($4);
+  | K_pure K_virtual class_item_qualifier_opt K_function
+    data_type_or_implicit_or_void_plus_id tf_port_list_parens_opt ';'
+      { pform_check_method_qualifiers(@1, $3 | property_qualifier_t::make_virtual());
+	yyerror(@1, "sorry: Pure virtual methods are not yet supported.");
+	delete_type_id_range($5);
       }
-  | K_pure K_virtual K_task IDENTIFIER tf_port_list_parens_opt ';'
-      { yyerror(@1, "sorry: Pure virtual methods are not yet supported.");
-	delete[] $4;
+  | K_pure K_virtual class_item_qualifier_opt K_task IDENTIFIER
+    tf_port_list_parens_opt ';'
+      { pform_check_method_qualifiers(@1, $3 | property_qualifier_t::make_virtual());
+	yyerror(@1, "sorry: Pure virtual methods are not yet supported.");
+	delete[] $5;
       }
 
     /* Class constraints... */
@@ -3064,15 +3075,29 @@ loop_variables /* IEEE1800-2005: A.6.8 */
       }
   ;
 
-method_qualifier /* IEEE1800-2005: A.1.8 */
-  : K_virtual { $$ = true; pform_set_method_static(false); }
-  | class_item_qualifier { $$ = false; pform_set_method_static($1.test_static()); }
+  /* The qualifiers of a method can be in any order. They start with the
+     same rule as the qualifiers of a property, because the parser can not
+     tell them apart before it gets to "virtual", "function" or "task". */
+
+method_qualifier_virtual_list
+  : K_virtual
+      { $$ = property_qualifier_t::make_virtual(); }
+  | property_qualifier_list K_virtual
+      { $$ = $1 | property_qualifier_t::make_virtual(); }
+  | method_qualifier_virtual_list K_virtual
+      { $$ = $1 | property_qualifier_t::make_virtual(); }
+  | method_qualifier_virtual_list property_qualifier
+      { $$ = $1 | $2; }
   ;
 
-method_qualifier_opt
-  : method_qualifier { $$ = $1; pform_set_method_virtual($1); }
-  |                  { $$ = false; pform_set_method_virtual(false);
-		       pform_set_method_static(false); }
+  /* This can be reduced for an item that turns out not to be a method, so
+     only record the qualifiers here. The rules that use it check them. */
+
+method_qualifier_opt /* IEEE1800-2005 A.1.8: ... { method_qualifier } */
+  : property_qualifier_opt
+      { $$ = $1; pform_set_method_qualifiers($1); }
+  | method_qualifier_virtual_list
+      { $$ = $1; pform_set_method_qualifiers($1); }
   ;
 
 modport_declaration /* IEEE1800-2012: A.2.9 */

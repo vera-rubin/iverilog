@@ -42,8 +42,15 @@ class property_qualifier_t {
       static inline property_qualifier_t make_const()
       { property_qualifier_t res; res.mask_ = 32; return res; }
 
+      static inline property_qualifier_t make_virtual()
+      { property_qualifier_t res; res.mask_ = 64; return res; }
+
+	// Joining two sets that share a qualifier marks the result as
+	// repeated.
       inline property_qualifier_t operator | (property_qualifier_t r)
-      { property_qualifier_t res; res.mask_ = mask_ | r.mask_; return res; }
+      { property_qualifier_t res; res.mask_ = mask_ | r.mask_;
+	if (mask_ & r.mask_) res.mask_ |= 128;
+	return res; }
 
     public:
       inline bool test_static() const    { return mask_ & 1; }
@@ -52,6 +59,8 @@ class property_qualifier_t {
       inline bool test_rand() const      { return mask_ & 8; }
       inline bool test_randc() const     { return mask_ & 16; }
       inline bool test_const() const     { return mask_ & 32; }
+      inline bool test_virtual() const   { return mask_ & 64; }
+      inline bool test_repeated() const  { return mask_ & 128; }
 
     private:
       int mask_;

@@ -1,0 +1,29 @@
+ivltests/sv_class_method_qualifiers_fail.v:7: error: A static method cannot be virtual.
+ivltests/sv_class_method_qualifiers_fail.v:11: error: A static method cannot be virtual.
+ivltests/sv_class_method_qualifiers_fail.v:14: error: A method cannot be both local and protected.
+ivltests/sv_class_method_qualifiers_fail.v:18: error: A method cannot be both local and protected.
+ivltests/sv_class_method_qualifiers_fail.v:21: error: A method cannot be random.
+ivltests/sv_class_method_qualifiers_fail.v:25: error: A static method cannot be virtual.
+ivltests/sv_class_method_qualifiers_fail.v:27: error: A method cannot be random.
+ivltests/sv_class_method_qualifiers_fail.v:31: error: A method cannot be random.
+ivltests/sv_class_method_qualifiers_fail.v:35: error: A method cannot be random.
+ivltests/sv_class_method_qualifiers_fail.v:39: error: A method cannot be both local and protected.
+ivltests/sv_class_method_qualifiers_fail.v:41: error: A method qualifier cannot be repeated.
+ivltests/sv_class_method_qualifiers_fail.v:45: error: A method qualifier cannot be repeated.
+ivltests/sv_class_method_qualifiers_fail.v:48: error: A method qualifier cannot be repeated.
+ivltests/sv_class_method_qualifiers_fail.v:50: sorry: Pure virtual methods are not yet supported.
+ivltests/sv_class_method_qualifiers_fail.v:51: sorry: Pure virtual methods are not yet supported.
+ivltests/sv_class_method_qualifiers_fail.v:54: error: A static method cannot be virtual.
+ivltests/sv_class_method_qualifiers_fail.v:54: sorry: Pure virtual methods are not yet supported.
+ivltests/sv_class_method_qualifiers_fail.v:55: error: A method cannot be both local and protected.
+ivltests/sv_class_method_qualifiers_fail.v:55: sorry: Pure virtual methods are not yet supported.
+ivltests/sv_class_method_qualifiers_fail.v:56: error: A method qualifier cannot be repeated.
+ivltests/sv_class_method_qualifiers_fail.v:56: sorry: Pure virtual methods are not yet supported.
+ivltests/sv_class_method_qualifiers_fail.v:61: error: A method cannot be both local and protected.
+ivltests/sv_class_method_qualifiers_fail.v:66: error: A constructor cannot be static.
+ivltests/sv_class_method_qualifiers_fail.v:71: error: A constructor cannot be virtual.
+ivltests/sv_class_method_qualifiers_fail.v:75: error: A method qualifier cannot be repeated.
+ivltests/sv_class_method_qualifiers_fail.v:80: syntax error
+ivltests/sv_class_method_qualifiers_fail.v:80: error: Invalid class item.
+ivltests/sv_class_method_qualifiers_fail.v:81: syntax error
+ivltests/sv_class_method_qualifiers_fail.v:81: error: Invalid class item.

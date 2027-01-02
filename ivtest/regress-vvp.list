@@ -1185,6 +1185,8 @@ sv_class_forward_base_in_module_decl	vvp_tests/sv_class_forward_base_in_module_d
 sv_class_forward_base_package	vvp_tests/sv_class_forward_base_package.json
 sv_class_forward_base_undefined_fail	vvp_tests/sv_class_forward_base_undefined_fail.json
 sv_class_method_call_nonvoid	vvp_tests/sv_class_method_call_nonvoid.json
+sv_class_method_qualifiers	vvp_tests/sv_class_method_qualifiers.json
+sv_class_method_qualifiers_fail	vvp_tests/sv_class_method_qualifiers_fail.json
 sv_class_method_time		vvp_tests/sv_class_method_time.json
 sv_class_nested_method_call	vvp_tests/sv_class_nested_method_call.json
 sv_class_null_condition		vvp_tests/sv_class_null_condition.json
@@ -1271,6 +1273,7 @@ sv_class_static_local_access_fail	vvp_tests/sv_class_static_local_access_fail.js
 sv_class_static_queue_darray	vvp_tests/sv_class_static_queue_darray.json
 sv_class_super7                    vvp_tests/sv_class_super7.json
 sv_class_task_expr_fail		vvp_tests/sv_class_task_expr_fail.json
+sv_class_virtual_interface_access_fail	vvp_tests/sv_class_virtual_interface_access_fail.json
 sv_class_whole_prop_scalar_fail		vvp_tests/sv_class_whole_prop_scalar_fail.json
 sv_const1			vvp_tests/sv_const1.json
 sv_const2			vvp_tests/sv_const2.json

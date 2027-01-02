@@ -1,0 +1,7 @@
+ivltests/sv_class_virtual_interface_access_fail.v:20: error: Local property vif_local is not accessible (l-value) in this context. (scope=test.D.set)
+ivltests/sv_class_virtual_interface_access_fail.v:32: error: Protected property vif_prot is not accessible (l-value) in this context. (scope=test)
+ivltests/sv_class_virtual_interface_access_fail.v:33: error: Local property vif_local is not accessible (l-value) in this context. (scope=test)
+ivltests/sv_class_virtual_interface_access_fail.v:34: error: Protected property vif_prot_static is not accessible in this context. (scope=test)
+ivltests/sv_class_virtual_interface_access_fail.v:35: error: Protected property vif_prot is not accessible in this context. (scope=test)
+ivltests/sv_class_virtual_interface_access_fail.v:36: error: Protected property vif_prot_static is not accessible in this context. (scope=test)
+6 error(s) during elaboration.
