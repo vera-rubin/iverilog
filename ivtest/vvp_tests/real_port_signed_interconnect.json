@@ -1,0 +1,9 @@
+{
+    "type"          : "normal",
+    "source"        : "real_port_signed_interconnect.v",
+    "iverilog-args" : [ "-g2005-sv", "-ginterconnect" ],
+    "vlog95" : {
+        "__comment" : "Real nets are not supported.",
+        "type"      : "CE"
+    }
+}

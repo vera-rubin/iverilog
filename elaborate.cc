@@ -2150,6 +2150,7 @@ void PGModule::elaborate_mod_(Design*des, const Module*rmod, NetScope*scope) con
 			continue;
 		  }
 
+		  const bool sig_signed = tmp_expr->has_sign();
 		  delete tmp_expr;
 		  if (!sig->get_lineno()) sig->set_line(*this);
 
@@ -2194,7 +2195,7 @@ void PGModule::elaborate_mod_(Design*des, const Module*rmod, NetScope*scope) con
 		    // then we convert the value to a real.
 		  if ((sig->data_type() != IVL_VT_REAL ) &&
 		      !prts.empty() && (prts[0]->data_type() == IVL_VT_REAL )) {
-			sig = cast_to_real(des, scope, sig);
+			sig = cast_to_real(des, scope, sig, sig_signed);
 		  }
 		    // If we have a 4-state bit/vector signal driving a
 		    // 2-state port then we convert the value to 2-state.
@@ -2363,7 +2364,8 @@ void PGModule::elaborate_mod_(Design*des, const Module*rmod, NetScope*scope) con
 		  if ((sig->data_type() == IVL_VT_REAL ) &&
 		      (prts[0]->data_type() != IVL_VT_REAL )) {
 			prts_vector_width -= prts[0]->vector_width() - 1;
-			prts[0] = cast_to_real(des, scope, prts[0]);
+			prts[0] = cast_to_real(des, scope, prts[0],
+			                       prts[0]->get_signed());
 			  // No support for multiple real drivers.
 			if (instance.size() != 1) {
 			      cerr << pins[idx]->get_fileline() << ": error: "

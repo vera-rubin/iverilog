@@ -225,7 +225,11 @@ extern NetNet*pad_to_width_signed(Design*des, NetNet*n, unsigned w,
  */
 extern NetNet*cast_to_int4(Design*des, NetScope*scope, NetNet*src, unsigned wid);
 extern NetNet*cast_to_int2(Design*des, NetScope*scope, NetNet*src, unsigned wid);
-extern NetNet*cast_to_real(Design*des, NetScope*scope, NetNet*src);
+/*
+ * The signal made for an expression need not have the sign of the
+ * expression, so the caller says whether the value in src is signed.
+ */
+extern NetNet*cast_to_real(Design*des, NetScope*scope, NetNet*src, bool signed_flag);
 
 extern NetExpr*cast_to_int4(NetExpr*expr, unsigned width);
 extern NetExpr*cast_to_int2(NetExpr*expr, unsigned width);

@@ -128,7 +128,7 @@ NetNet* cast_to_int4(Design*des, NetScope*scope, NetNet*src, unsigned wid)
       return tmp;
 }
 
-NetNet* cast_to_real(Design*des, NetScope*scope, NetNet*src)
+NetNet* cast_to_real(Design*des, NetScope*scope, NetNet*src, bool signed_flag)
 {
       if (src->data_type() == IVL_VT_REAL)
 	    return src;
@@ -138,7 +138,7 @@ NetNet* cast_to_real(Design*des, NetScope*scope, NetNet*src)
       tmp->set_line(*src);
       tmp->local_flag(true);
 
-      NetCastReal*cast = new NetCastReal(scope, scope->local_symbol(), src->get_signed());
+      NetCastReal*cast = new NetCastReal(scope, scope->local_symbol(), signed_flag);
       cast->set_line(*src);
       des->add_node(cast);
 

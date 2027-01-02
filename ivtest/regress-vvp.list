@@ -630,7 +630,9 @@ real_literal_roundtrip		vvp_tests/real_literal_roundtrip.json
 real_negative_zero		vvp_tests/real_negative_zero.json
 real_net_init			vvp_tests/real_net_init.json
 real_net_release		vvp_tests/real_net_release.json
+real_net_signed_expr		vvp_tests/real_net_signed_expr.json
 real_net_signed_zero		vvp_tests/real_net_signed_zero.json
+real_port_signed_interconnect	vvp_tests/real_port_signed_interconnect.json
 real_to_two_state_nonfinite	vvp_tests/real_to_two_state_nonfinite.json
 real_to_wide_integer_round_zero	vvp_tests/real_to_wide_integer_round_zero.json
 real_unary_minus_inf		vvp_tests/real_unary_minus_inf.json

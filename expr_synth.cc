@@ -58,7 +58,7 @@ static bool process_binary_args(Design*des, NetScope*scope, NetExpr*root,
 		  lsig = convert_to_real_const(des, scope, tmpc);
 	    } else {
 		  NetNet*tmp = left->synthesize(des, scope, root);
-		  lsig = cast_to_real(des, scope, tmp);
+		  lsig = cast_to_real(des, scope, tmp, left->has_sign());
 	    }
 
 	    if (right->expr_type() == IVL_VT_REAL) {
@@ -67,7 +67,7 @@ static bool process_binary_args(Design*des, NetScope*scope, NetExpr*root,
 		  rsig = convert_to_real_const(des, scope, tmpc);
 	    } else {
 		  NetNet*tmp = right->synthesize(des, scope, root);
-		  rsig = cast_to_real(des, scope, tmp);
+		  rsig = cast_to_real(des, scope, tmp, right->has_sign());
 	    }
 
       } else {
@@ -109,10 +109,6 @@ NetNet* NetEBAdd::synthesize(Design*des, NetScope*scope, NetExpr*root)
       unsigned width;
       if (expr_type() == IVL_VT_REAL) {
 	    width = 1;
-	    if (lsig->data_type() != IVL_VT_REAL)
-		  lsig = cast_to_real(des, scope, lsig);
-	    if (rsig->data_type() != IVL_VT_REAL)
-		  rsig = cast_to_real(des, scope, rsig);
 
       } else {
 	    lsig = pad_to_width(des, lsig, expr_width(), *this);
@@ -1129,7 +1125,7 @@ NetNet* NetECast::synthesize(Design*des, NetScope*scope, NetExpr*root)
 	    isig = cast_to_int2(des, scope, isig, expr_width());
 	    break;
 	  case 'r':
-	    isig = cast_to_real(des, scope, isig);
+	    isig = cast_to_real(des, scope, isig, expr_->has_sign());
 	    break;
 	  default:
 	    cerr << get_fileline() << ": internal error: "
@@ -1409,8 +1405,8 @@ NetNet* NetETernary::synthesize(Design *des, NetScope*scope, NetExpr*root)
 
 	/* Make sure the types match. */
       if (expr_type() == IVL_VT_REAL) {
-	    tsig = cast_to_real(des, scope, tsig);
-	    fsig = cast_to_real(des, scope, fsig);
+	    tsig = cast_to_real(des, scope, tsig, true_val_->has_sign());
+	    fsig = cast_to_real(des, scope, fsig, false_val_->has_sign());
 
       }
 
